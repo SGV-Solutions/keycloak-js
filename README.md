@@ -35,6 +35,10 @@ The Capacitor adapter is maintained in [SGV-Solutions/keycloak-js](https://githu
 
 ### Changelog
 
+#### 0.2.1
+
+Documentation only: this README (package description, usage example and changelog) now shows on npm. No code changes.
+
 #### 0.2.0
 
 The `capacitor-native` adapter no longer leaves `login()` / `register()` pending when the user doesn't finish.
