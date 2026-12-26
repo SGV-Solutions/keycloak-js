@@ -4,6 +4,55 @@ Keycloak is an Open Source Identity and Access Management solution for modern Ap
 
 This repository contains the client-side JavaScript library that can be used to secure web applications and integrate them with Keycloak.
 
+## @convergente/keycloak-js-capacitor
+
+This fork is published as [`@convergente/keycloak-js-capacitor`](https://www.npmjs.com/package/@convergente/keycloak-js-capacitor). It adds a `capacitor-native` adapter: on iOS and Android the Keycloak pages open in the in-app browser ([`@capacitor/browser`](https://capacitorjs.com/docs/apis/browser)), and the app gets the user back through [`@capacitor/app`](https://capacitorjs.com/docs/apis/app)'s `appUrlOpen` event (a custom scheme or an App Link / Universal Link as `redirectUri`).
+
+```js
+import Keycloak, { LoginCancelledError } from '@convergente/keycloak-js-capacitor';
+
+const keycloak = new Keycloak({ url: 'https://auth.example.com', realm: 'my-realm', clientId: 'my-app' });
+
+await keycloak.init({
+  adapter: 'capacitor-native', // picked automatically on a native platform
+  pkceMethod: 'S256',
+  responseMode: 'query',
+  redirectUri: 'myapp://callback',
+});
+
+try {
+  await keycloak.login();
+} catch (error) {
+  if (error instanceof LoginCancelledError) {
+    // The user closed the in-app browser: show a "Sign in" button that calls login() again.
+  } else {
+    throw error;
+  }
+}
+```
+
+The Capacitor adapter is maintained in [SGV-Solutions/keycloak-js](https://github.com/SGV-Solutions/keycloak-js); everything else is upstream keycloak-js.
+
+### Changelog
+
+#### 0.2.0
+
+The `capacitor-native` adapter no longer leaves `login()` / `register()` pending when the user doesn't finish.
+
+- **Breaking:** `login()` and `register()` reject with the new **`LoginCancelledError`** when the user closes the in-app browser (X, Done, or Android's back button) without signing in. Before, the promise stayed pending for 10 minutes and then rejected with a generic `Login timeout` error. Handle this error to let the user try again; the same instance can call `login()` again.
+  - On Android the browser also reports closing on a *successful* redirect, sometimes before `appUrlOpen`. The adapter waits 2 seconds for the callback before calling it a cancel.
+- No more 10-minute limit: the browser is never closed on the user while they are still on the login page.
+- Only the OAuth callback finishes the login: a URL with `state` and either `code` or `error` (query or fragment). Other URLs that open the app while the browser is up (for example a link to your own site handled as an App Link, or a notification) are ignored instead of failing the login. The check is exported as `isAuthCallbackUrl(url)`.
+- Event listeners are always removed, including after a cancel or an error. Before, a timed-out login left its `appUrlOpen` listener behind, and it could take over a later login.
+- `logout()` clears the local session even if the user closes the browser before Keycloak redirects back.
+- New unit tests for the adapter with the Capacitor plugins faked: `npm run test:capacitor`.
+
+**Upgrading from 0.1.0:** if your code waited for `login()` to fail with `Login timeout`, catch `LoginCancelledError` instead (or match `error.name === 'LoginCancelledError'`). Nothing else changes for the web adapters.
+
+#### 0.1.0
+
+First release: upstream keycloak-js with the `capacitor-native` adapter.
+
 ## Help and Documentation
 
 * [Documentation](https://www.keycloak.org/documentation.html)
