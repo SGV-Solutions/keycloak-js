@@ -31,7 +31,7 @@ try {
 }
 ```
 
-The Capacitor adapter is maintained in [SGV-Solutions/keycloak-js](https://github.com/SGV-Solutions/keycloak-js); everything else is upstream keycloak-js.
+The Capacitor adapter is maintained in [SGV-Solutions/keycloak-js](https://github.com/SGV-Solutions/keycloak-js): report problems with it in [its issues](https://github.com/SGV-Solutions/keycloak-js/issues). Everything else is upstream keycloak-js.
 
 ### Changelog
 
