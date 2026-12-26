@@ -684,6 +684,20 @@ declare class Keycloak {
 	loadUserInfo(): Promise<KeycloakUserInfo>;
 }
 
+/**
+ * Rejection of `login()` / `register()` on Capacitor when the user closes the in-app browser
+ * before finishing. The instance stays usable: call `login()` again to retry.
+ */
+export declare class LoginCancelledError extends Error {
+	constructor();
+}
+
+/**
+ * True for the URL Keycloak redirects to after a login or registration: it carries the OAuth
+ * `state` and either `code` or `error`, in the query or the fragment.
+ */
+export declare function isAuthCallbackUrl(url: unknown): boolean;
+
 export default Keycloak;
 
 /**

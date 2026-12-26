@@ -1,10 +1,11 @@
 {
   "name": "@convergente/keycloak-js-capacitor",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "description": "A client-side JavaScript OpenID Connect library that can be used to secure web applications.",
   "scripts": {
     "lint": "ts-standard",
+    "test:capacitor": "node --import ./test/capacitor/register.mjs --test test/capacitor/*.test.mjs",
     "guides": "node docs/guides/guides.mjs $npm_package_version"
   },
   "workspaces": [
